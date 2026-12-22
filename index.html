@@ -33,8 +33,8 @@ input{width:100%;padding:13px;border:2px solid #cdd8ff;border-radius:10px;margin
 <div id="home">
 <div class="card"><h2>👤 Login</h2><p id="userText">Login करने के लिए नाम और मोबाइल नंबर डालो।</p>
 <div id="loginBox">
-<input id="name" placeholder="तुम्हारा नाम">
-<input id="mobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" inputmode="numeric">
+<input id="userName" placeholder="तुम्हारा नाम">
+<input id="userMobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" inputmode="numeric">
 <button class="btn full" onclick="login()">Login करो</button>
 </div>
 <button id="logoutBtn" class="btn grey full hide" onclick="logout()">Logout</button>
@@ -46,9 +46,9 @@ input{width:100%;padding:13px;border:2px solid #cdd8ff;border-radius:10px;margin
 <a class="btn green full" href="upi://pay?pa=9389273334@ybl&pn=Brahmastra%20Mock&am=99&cu=INR&tn=100%20Mock%20Bundle">📱 UPI से ₹99 Pay करो</a>
 <p>UPI ID: <b>9389273334@ybl</b></p>
 <button class="btn grey full" onclick="navigator.clipboard.writeText('9389273334@ybl');alert('UPI ID copy हो गई')">UPI ID Copy करो</button>
-<p><b>Payment के बाद:</b> screenshot WhatsApp पर भेजो, तुम्हें unlock code मिलेगा।</p>
+<p><b>Payment के बाद:</b> screenshot और अपना mobile number WhatsApp पर भेजो। तुम्हारा unlock code सिर्फ तुम्हारे number पर चलेगा।</p>
 <a class="btn full" href="https://wa.me/919389273334?text=Maine%20Brahmastra%20Mock%20ke%20liye%20Rs99%20pay%20kar%20diye%20hain.%20Screenshot%20bhej%20raha%20hu.">💬 WhatsApp पर Screenshot भेजो</a>
-<input id="code" placeholder="Unlock code डालो">
+<input id="codeInput" placeholder="Unlock code डालो">
 <button class="btn full" onclick="unlock()">🔓 100 Mock Unlock करो</button>
 <p id="unlockText"></p>
 <div id="paidBox" class="hide">
@@ -79,16 +79,20 @@ input{width:100%;padding:13px;border:2px solid #cdd8ff;border-radius:10px;margin
 <div id="result" class="card hide"></div>
 </div>
 <script>
-function login(){let n=name.value.trim(),m=mobile.value.trim();
+let $=id=>document.getElementById(id);
+function login(){let n=$("userName").value.trim(),m=$("userMobile").value.trim();
 if(n.length<2||m.length!=10){alert("सही नाम और 10 अंकों का मोबाइल नंबर डालो");return}
 localStorage.setItem("bm_user",n+"|"+m);showUser()}
-function logout(){localStorage.removeItem("bm_user");location.reload()}
+function logout(){localStorage.removeItem("bm_user");localStorage.removeItem("bm_paid");location.reload()}
 function showUser(){let u=localStorage.getItem("bm_user");
-if(u){userText.innerText="नमस्ते, "+u.split("|")[0]+" 👋";loginBox.className="hide";logoutBtn.className="btn grey full"}
-if(localStorage.getItem("bm_paid")=="yes"){paidBox.className="";unlockText.innerText="✅ Unlock हो चुका है"}}
-function unlock(){if(!localStorage.getItem("bm_user")){alert("पहले Login करो");window.scrollTo(0,0);return}
-if(code.value.trim().toUpperCase()=="MOCK100"){localStorage.setItem("bm_paid","yes");paidBox.className="";unlockText.innerText="🎉 Unlock हो गया"}
-else alert("गलत code है")}
+if(u){$("userText").innerText="नमस्ते, "+u.split("|")[0]+" 👋";$("loginBox").className="hide";$("logoutBtn").className="btn grey full"}
+if(localStorage.getItem("bm_paid")=="yes"){$("paidBox").className="";$("unlockText").innerText="✅ Unlock हो चुका है"}}
+function unlock(){let u=localStorage.getItem("bm_user");
+if(!u){alert("पहले Login करो");window.scrollTo(0,0);return}
+let m=Number(u.split("|")[1]);
+let myCode="BM"+((m*7+12345)%90000+10000);
+if($("codeInput").value.trim().toUpperCase()==myCode){localStorage.setItem("bm_paid","yes");$("paidBox").className="";$("unlockText").innerText="🎉 Unlock हो गया"}
+else alert("गलत code है। ये code तुम्हारे mobile number के लिए नहीं है।")}
 showUser();
 let Q=[
 ["भारत की राजधानी क्या है?",["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],1,"SSC GD Pattern","GK"],
@@ -103,12 +107,12 @@ let Q=[
 ["सूरज किस दिशा से निकलता है?",["पश्चिम","उत्तर","दक्षिण","पूर्व"],3,"SSC GD Pattern","Reasoning"]
 ];
 let i=0,ans=Array(10).fill(-1),time=600,t,used=Array(10).fill(0),last=0;
-function start(){home.className='hide';test.className='card';last=Date.now();show();
-t=setInterval(()=>{time--;timer.innerText=Math.floor(time/60)+":"+String(time%60).padStart(2,'0');if(time<=0)finish()},1000)}
+function start(){$("home").className='hide';$("test").className='card';last=Date.now();show();
+t=setInterval(()=>{time--;$("timer").innerText=Math.floor(time/60)+":"+String(time%60).padStart(2,'0');if(time<=0)finish()},1000)}
 function saveTime(){used[i]+=Math.round((Date.now()-last)/1000);last=Date.now()}
-function show(){qno.innerText="सवाल "+(i+1)+" / 10";source.innerText="🟢 "+Q[i][3]+" • "+Q[i][4];ques.innerText=Q[i][0];
-opts.innerHTML=Q[i][1].map((o,n)=>'<button class="opt '+(ans[i]==n?'sel':'')+'" onclick="pick('+n+')">'+o+'</button>').join('');
-palette.innerHTML=Q.map((q,n)=>'<button class="pal '+(ans[n]>-1?'done':'')+' '+(n==i?'now':'')+'" onclick="go('+n+')">'+(n+1)+'</button>').join('')}
+function show(){$("qno").innerText="सवाल "+(i+1)+" / 10";$("source").innerText="🟢 "+Q[i][3]+" • "+Q[i][4];$("ques").innerText=Q[i][0];
+$("opts").innerHTML=Q[i][1].map((o,n)=>'<button class="opt '+(ans[i]==n?'sel':'')+'" onclick="pick('+n+')">'+o+'</button>').join('');
+$("palette").innerHTML=Q.map((q,n)=>'<button class="pal '+(ans[n]>-1?'done':'')+' '+(n==i?'now':'')+'" onclick="go('+n+')">'+(n+1)+'</button>').join('')}
 function pick(n){ans[i]=n;show()}
 function go(n){saveTime();i=n;show()}
 function prev(){if(i>0)go(i-1)}
@@ -122,8 +126,8 @@ else{st="❌ गलत";cls="wrong";wrong++;weak[q[4]]=(weak[q[4]]||0)+1}
 html+="<div class='ans "+cls+"'><b>"+st+" • सवाल "+(n+1)+" • "+q[4]+" • ⏱️ "+used[n]+" सेकंड</b><br>"+q[0]+"<br>तुम्हारा जवाब: "+(ans[n]<0?"नहीं दिया":q[1][ans[n]])+"<br><b>सही जवाब: "+q[1][q[2]]+"</b></div>"});
 let total=used.reduce((a,b)=>a+b,0),avg=Math.round(total/10);
 let weakText=Object.keys(weak).length?Object.entries(weak).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" ("+x[1]+" गलत/छोड़े)").join(", "):"कोई नहीं, सब सही 🎉";
-test.className='hide';result.className='card';
-result.innerHTML="<h2>🏆 Result</h2><p class='price'>"+score+" / 10</p>"+
+$("test").className='hide';$("result").className='card';
+$("result").innerHTML="<h2>🏆 Result</h2><p class='price'>"+score+" / 10</p>"+
 "<p>✅ सही: "+score+"<br>❌ गलत: "+wrong+"<br>⏭️ छोड़े: "+skip+"</p>"+
 "<p>⏱️ कुल time: "+total+" सेकंड<br>📊 Average time प्रति सवाल: "+avg+" सेकंड</p>"+
 "<p><b>📉 Weak Topic:</b> "+weakText+"</p><h3>सारे सवाल 👇</h3>"+html+
