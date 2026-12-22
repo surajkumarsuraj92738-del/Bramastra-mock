@@ -12,58 +12,70 @@ header p{margin:6px 0 0;color:#ffd166}
 .wrap{max-width:900px;margin:auto;padding:16px}
 .card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0002}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{display:block;background:#e63946;color:#fff;text-align:center;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold}
+.btn{display:block;width:100%;border:0;background:#e63946;color:#fff;text-align:center;padding:14px;border-radius:10px;font-weight:bold;font-size:17px;margin:8px 0}
+.green{background:#2a9d8f}
 .cat{background:#edf2ff;padding:16px;border-radius:12px;text-align:center;font-weight:bold}
 .price{font-size:34px;color:#e63946;font-weight:bold}
-small{color:#666}
+.opt{display:block;width:100%;text-align:left;background:#edf2ff;border:2px solid #cdd8ff;padding:13px;border-radius:10px;margin:8px 0;font-size:16px}
+.sel{background:#ffd166}
+#timer{font-size:22px;font-weight:bold;color:#e63946;text-align:right}
+.hide{display:none}
 </style>
 </head>
 <body>
-<header>
-<h1>🏹 Brahmastra Mock</h1>
-<p>SSC • Railway • State Exam</p>
-</header>
+<header><h1>🏹 Brahmastra Mock</h1><p>SSC • Railway • State Exam</p></header>
 <div class="wrap">
+<div id="home">
+<div class="card">
+<h2>🎁 Free Demo Mock</h2>
+<p>10 सवाल • 10 मिनट • SSC GD Level</p>
+<button class="btn green" onclick="start()">▶ Demo Mock शुरू करो</button>
+</div>
 <div class="card">
 <h2>100 Mock Test Bundle</h2>
 <p>CBT जैसा असली परीक्षा वाला माहौल, timer के साथ।</p>
 <p class="price">₹99</p>
-<a class="btn" href="#">Login करके Mock खरीदो</a>
+<button class="btn">Login करके Mock खरीदो</button>
 <small>Login email या मोबाइल नंबर से होगा।</small>
 </div>
-<div class="card">
-<h2>परीक्षा चुनो</h2>
-<div class="grid">
-<div class="cat">SSC GD</div>
-<div class="cat">SSC CGL</div>
-<div class="cat">SSC CHSL</div>
-<div class="cat">SSC MTS</div>
-<div class="cat">Railway NTPC</div>
-<div class="cat">Railway Group D</div>
-<div class="cat">State Police</div>
-<div class="cat">Patwari / लेखपाल</div>
+<div class="card"><h2>परीक्षा चुनो</h2><div class="grid">
+<div class="cat">SSC GD</div><div class="cat">SSC CGL</div>
+<div class="cat">SSC CHSL</div><div class="cat">SSC MTS</div>
+<div class="cat">Railway NTPC</div><div class="cat">Railway Group D</div>
+<div class="cat">State Police</div><div class="cat">Patwari / लेखपाल</div>
+</div></div>
+<div class="card"><h2>Subject Wise Practice</h2><div class="grid">
+<div class="cat">Maths</div><div class="cat">Reasoning</div>
+<div class="cat">English</div><div class="cat">GK / GS</div>
+<div class="cat">Hindi</div><div class="cat">Computer</div>
+</div></div>
 </div>
+<div id="test" class="card hide">
+<div id="timer">10:00</div>
+<h3 id="qno"></h3><h2 id="ques"></h2><div id="opts"></div>
+<button class="btn" onclick="next()">अगला सवाल ➜</button>
 </div>
-<div class="card">
-<h2>Subject Wise Practice</h2>
-<div class="grid">
-<div class="cat">Maths</div>
-<div class="cat">Reasoning</div>
-<div class="cat">English</div>
-<div class="cat">GK / GS</div>
-<div class="cat">Hindi</div>
-<div class="cat">Computer</div>
+<div id="result" class="card hide"></div>
 </div>
-</div>
-<div class="card">
-<h2>Chapter Wise Mock</h2>
-<div class="grid">
-<div class="cat">Percentage</div>
-<div class="cat">Profit & Loss</div>
-<div class="cat">Time & Work</div>
-<div class="cat">Speed & Distance</div>
-</div>
-</div>
-</div>
+<script>
+let Q=[
+["भारत की राजधानी क्या है?",["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],1],
+["15 + 27 = ?",["32","42","52","40"],1],
+["पानी का रासायनिक सूत्र क्या है?",["CO2","O2","H2O","NaCl"],2],
+["2, 4, 8, 16, ? अगला नंबर",["20","24","32","18"],2],
+["भारत के पहले प्रधानमंत्री कौन थे?",["गांधी जी","नेहरू जी","पटेल जी","शास्त्री जी"],1],
+["100 का 20% कितना होता है?",["10","20","25","40"],1],
+["Choose correct spelling",["Recieve","Receive","Receve","Reseive"],1],
+["ताजमहल कहाँ है?",["दिल्ली","जयपुर","आगरा","लखनऊ"],2],
+["9 x 8 = ?",["64","72","81","56"],1],
+["सूरज किस दिशा से निकलता है?",["पश्चिम","उत्तर","दक्षिण","पूर्व"],3]
+];
+let i=0,score=0,sel=-1,time=600,t;
+function start(){document.getElementById('home').className='hide';document.getElementById('test').className='card';show();t=setInterval(()=>{time--;let m=Math.floor(time/60),s=time%60;document.getElementById('timer').innerText=m+":"+(s<10?"0":"")+s;if(time<=0)finish()},1000)}
+function show(){sel=-1;document.getElementById('qno').innerText="सवाल "+(i+1)+" / 10";document.getElementById('ques').innerText=Q[i][0];let h="";Q[i][1].forEach((o,n)=>{h+='<button class="opt" onclick="pick(this,'+n+')">'+o+'</button>'});document.getElementById('opts').innerHTML=h}
+function pick(b,n){sel=n;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+function next(){if(sel==Q[i][2])score++;i++;if(i<10)show();else finish()}
+function finish(){clearInterval(t);document.getElementById('test').className='hide';let r=document.getElementById('result');r.className='card';r.innerHTML="<h2>🏆 Result</h2><p class='price'>"+score+" / 10</p><p>सही जवाब: "+score+"</p><button class='btn green' onclick='location.reload()'>फिर से Demo दो</button>"}
+</script>
 </body>
 </html>
