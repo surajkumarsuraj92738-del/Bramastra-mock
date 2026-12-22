@@ -1,89 +1,143 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="UTF-8">
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Brahmastra Mock</title>
+<title>Bramastra Mock</title>
 <style>
-body{font-family:sans-serif;margin:0;background:#f4f6fb;color:#16213e}
-header{background:#16213e;color:#fff;padding:18px;text-align:center}
-header h1{margin:0}header p{color:#ffd166}
-.wrap{max-width:900px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0002}
-.btn{border:0;background:#e63946;color:#fff;padding:14px;border-radius:10px;font-weight:bold;font-size:16px;text-align:center;text-decoration:none}
-.full{display:block;width:100%;margin:8px 0;box-sizing:border-box}
-.green{background:#2a9d8f}.grey{background:#6c757d}
-.price{font-size:34px;color:#e63946;font-weight:bold}
-input{width:100%;padding:13px;border:2px solid #cdd8ff;border-radius:10px;margin:8px 0;font-size:16px;box-sizing:border-box}
-.opt{display:block;width:100%;text-align:left;background:#edf2ff;border:2px solid #cdd8ff;padding:13px;border-radius:10px;margin:8px 0;font-size:16px}
-.sel{background:#ffd166}.hide{display:none}
-#timer{font-size:24px;font-weight:bold;color:#e63946;text-align:right}
-#palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
-.pal{padding:12px 0;border-radius:8px;border:2px solid #999;background:#fff;font-weight:bold}
-.done{background:#2a9d8f;color:#fff}.now{border-color:#e63946;background:#ffd166;color:#000}
+body{margin:0;font-family:Arial,sans-serif;background:#111;color:#fff}
+.wrap{max-width:700px;margin:auto;padding:15px}
+.card{background:#222;border-radius:15px;padding:20px;margin:15px 0}
+input{width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #555;background:#111;color:#fff;font-size:16px}
+button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#d40000;color:#fff;font-size:17px;font-weight:bold}
+button.blue{background:#1455d9}button.grey{background:#444}button.opt{background:#333;text-align:left;font-weight:normal}
+button.opt.sel{background:#1455d9}
 .row{display:flex;gap:10px}.row button{flex:1}
-#source{color:#1a8f3c;font-weight:bold}
-.ans{border:2px solid #ddd;border-radius:10px;padding:12px;margin:10px 0}
-.right{border-color:#2a9d8f;background:#e9f9f5}.wrong{border-color:#e63946;background:#ffecec}.skip{border-color:#e8b400;background:#fff8db}
-</style></head><body>
-<header><h1>🏹 Brahmastra Mock</h1><p>SSC • Railway • State Exam</p></header>
-<div class="wrap"><div id="home">
-<div class="card"><h2>👤 Login</h2><p id="userText">Login करने के लिए नाम और मोबाइल नंबर डालो।</p>
-<div id="loginBox"><input id="userName" placeholder="तुम्हारा नाम">
-<input id="userMobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" inputmode="numeric">
-<button class="btn full" onclick="login()">Login करो</button></div>
-<button id="logoutBtn" class="btn grey full hide" onclick="logout()">Logout</button></div>
-<div class="card"><h2>📚 Subject Wise Chapter Mock</h2>
-<h3>Maths</h3><p><b>Chapter: Percentage</b></p><div id="chapterBox">Loading...</div>
-<h3>Reasoning</h3><p>Chapter जल्द आएंगे</p>
-<h3>English</h3><p>Chapter जल्द आएंगे</p>
-<h3>GK / GS</h3><p>Chapter जल्द आएंगे</p></div>
-<div class="card"><h2>🎁 Free Demo Mock</h2><p>10 सवाल • 6 मिनट</p>
-<button class="btn green full" onclick="startDemo()">▶ Demo शुरू करो</button></div>
-<div class="card"><h2>100 Mock Test Bundle</h2><p class="price">₹99</p>
-<a class="btn green full" href="upi://pay?pa=9389273334@ybl&pn=Brahmastra%20Mock&am=99&cu=INR&tn=100%20Mock%20Bundle">📱 UPI से ₹99 Pay करो</a>
-<p>UPI ID: <b>9389273334@ybl</b></p>
-<button class="btn grey full" onclick="navigator.clipboard.writeText('9389273334@ybl');alert('UPI ID copy हो गई')">UPI ID Copy करो</button>
-<a class="btn full" href="https://wa.me/919389273334?text=Maine%20Brahmastra%20Mock%20ke%20liye%20Rs99%20pay%20kar%20diye%20hain.%20Screenshot%20bhej%20raha%20hu.">💬 WhatsApp पर Screenshot भेजो</a>
-<input id="codeInput" placeholder="Unlock code डालो">
-<button class="btn full" onclick="unlock()">🔓 Unlock करो</button><p id="unlockText"></p>
-<div id="paidBox" class="hide"><h3>🎉 तुम्हारे Mock खुल गए</h3></div></div>
+.small{color:#bbb}.good{color:#4caf50}.bad{color:#ff5252}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🔥 Bramastra Mock</h1>
+
+<div class="card" id="loginBox">
+<h2>👤 Login</h2>
+<p>Login करने के लिए नाम और मोबाइल नंबर डालो।</p>
+<input id="name" placeholder="नाम">
+<input id="mobile" placeholder="मोबाइल नंबर" inputmode="numeric">
+<button onclick="login()">Login करो</button>
+<p class="small" id="loginMsg"></p>
 </div>
-<div id="test" class="card hide"><div id="timer"></div><h2 id="testTitle"></h2>
-<div id="palette"></div><h3 id="qno"></h3><p id="source"></p>
-<h2 id="ques"></h2><p id="quesH"></p><div id="opts"></div>
-<div class="row"><button class="btn grey" onclick="prevQ()">⬅ Previous</button>
-<button class="btn" onclick="nextQ()">Next ➜</button></div>
-<button class="btn green full" onclick="finish()">✅ Submit करो</button></div>
-<div id="result" class="card hide"></div></div>
-<script src="percentage.js"></script><script>
-let $=function(id){return document.getElementById(id)};
-function login(){let n=$("userName").value.trim(),m=$("userMobile").value.trim();
-if(n.length<2||m.length!=10){alert("सही नाम और 10 अंकों का मोबाइल नंबर डालो");return}
-localStorage.setItem("bm_user",n+"|"+m);showUser()}
-function logout(){localStorage.removeItem("bm_user");localStorage.removeItem("bm_paid");location.reload()}
-function showUser(){let u=localStorage.getItem("bm_user");
-if(u){$("userText").innerText="नमस्ते, "+u.split("|")[0]+" 👋";$("loginBox").className="hide";$("logoutBtn").className="btn grey full"}
-if(localStorage.getItem("bm_paid")=="yes"){$("paidBox").className="";$("unlockText").innerText="✅ Unlock हो चुका है"}}
-function unlock(){let u=localStorage.getItem("bm_user");if(!u){alert("पहले Login करो");return}
-let m=Number(u.split("|")[1]),c="BM"+((m*7+12345)%90000+10000);
-if($("codeInput").value.trim().toUpperCase()==c){localStorage.setItem("bm_paid","yes");showUser();alert("🎉 Unlock हो गया")}
-else alert("गलत code है")}
-showUser();
-let demo=[
-{q:"भारत की राजधानी क्या है?",h:"",options:["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],ans:1,source:"SSC GD Pattern"},
-{q:"15 + 27 = ?",h:"",options:["32","42","52","40"],ans:1,source:"SSC GD Pattern"},
-{q:"पानी का रासायनिक सूत्र क्या है?",h:"",options:["CO2","O2","H2O","NaCl"],ans:2,source:"SSC GD Pattern"},
-{q:"2, 4, 8, 16, ? अगला नंबर",h:"",options:["20","24","32","18"],ans:2,source:"SSC GD Pattern"},
-{q:"भारत के पहले प्रधानमंत्री कौन थे?",h:"",options:["गांधी जी","नेहरू जी","पटेल जी","शास्त्री जी"],ans:1,source:"SSC GD Pattern"},
-{q:"100 का 20% कितना होता है?",h:"",options:["10","20","25","40"],ans:1,source:"SSC GD Pattern"},
-{q:"Choose correct spelling",h:"",options:["Recieve","Receive","Receve","Reseive"],ans:1,source:"SSC GD Pattern"},
-{q:"ताजमहल कहाँ है?",h:"",options:["दिल्ली","जयपुर","आगरा","लखनऊ"],ans:2,source:"SSC GD Pattern"},
-{q:"9 x 8 = ?",h:"",options:["64","72","81","56"],ans:1,source:"SSC GD Pattern"},
-{q:"सूरज किस दिशा से निकलता है?",h:"",options:["पश्चिम","उत्तर","दक्षिण","पूर्व"],ans:3,source:"SSC GD Pattern"}];
-if(window.PERCENTAGE_MOCKS){
-$("chapterBox").innerHTML=PERCENTAGE_MOCKS.map(function(m,i){
-let mins=m.questions.length*m.secondsPerQuestion/60;
-return '<button class="btn full" onclick="startChapter('+i+')">'+m.title+' • '+m.questions.length+' सवाल • '+mins+' मिनट</button>'}).join("");
-}else{$("chapterBox").innerText="percentage.js file नहीं मिली"}let Q=[],idx=0,ans=[],time=0,timer=null,used=[],last=0,testName="";
-function begin(list,name,secPer){Q=list;testName=name;idx=0;ans=Array(Q.length).fill(-1);
-used=Array(Q.length).fill(0);time=Q.length*secPer;last=Date.now();
-$("
+
+<div class="card">
+<h2>📚 Subject Wise Chapter Mock</h2>
+<h3>Maths</h3>
+<p><b>Chapter: Percentage</b></p>
+<button class="blue" onclick="startMock('maths-percentage-mock1.js')">Percentage Mock 1 (50 Question)</button>
+<h3>Reasoning</h3><p class="small">Chapter जल्द आएंगे</p>
+<h3>English</h3><p class="small">Chapter जल्द आएंगे</p>
+<h3>GK / GS</h3><p class="small">Chapter जल्द आएंगे</p>
+</div>
+
+<div class="card" id="testBox" style="display:none">
+<h2 id="testTitle"></h2>
+<p><span id="qNo"></span> &nbsp; ⏰ <span id="timer"></span></p>
+<h3 id="question"></h3>
+<p id="questionHindi"></p>
+<div id="options"></div>
+<div class="row">
+<button class="grey" onclick="prevQ()">⬅ पिछला</button>
+<button class="blue" onclick="nextQ()">अगला ➡</button>
+</div>
+<button onclick="submitTest()">Submit करो</button>
+</div>
+
+<div class="card" id="resultBox" style="display:none"></div>
+</div>
+
+<script>
+let mock=null,cur=0,answers=[],timeLeft=0,timerId=null;
+
+function login(){
+ let n=document.getElementById('name').value.trim();
+ let m=document.getElementById('mobile').value.trim();
+ if(!n||m.length<10){document.getElementById('loginMsg').textContent='सही नाम और 10 अंक का मोबाइल नंबर डालो।';return;}
+ localStorage.setItem('studentName',n);
+ localStorage.setItem('studentMobile',m);
+ document.getElementById('loginMsg').textContent='Login हो गया: '+n;
+}
+document.getElementById('name').value=localStorage.getItem('studentName')||'';
+document.getElementById('mobile').value=localStorage.getItem('studentMobile')||'';
+
+function startMock(file){
+ window.MOCK_DATA=null;
+ let old=document.getElementById('mockScript');
+ if(old)old.remove();
+ let s=document.createElement('script');
+ s.id='mockScript';
+ s.src=file+'?v='+Date.now();
+ s.onload=function(){
+  if(!window.MOCK_DATA||!window.MOCK_DATA.questions){alert('Mock file में question नहीं मिले।');return;}
+  mock=window.MOCK_DATA;cur=0;
+  answers=new Array(mock.questions.length).fill(-1);
+  timeLeft=mock.questions.length*(mock.secondsPerQuestion||36);
+  document.getElementById('resultBox').style.display='none';
+  document.getElementById('testBox').style.display='block';
+  document.getElementById('testTitle').textContent=mock.subject+' - '+mock.chapter+' - '+mock.title;
+  showQ();startTimer();
+  document.getElementById('testBox').scrollIntoView();
+ };
+ s.onerror=function(){alert('Mock file नहीं मिली: '+file);};
+ document.body.appendChild(s);
+}
+
+function showQ(){
+ let q=mock.questions[cur];
+ document.getElementById('qNo').textContent='Question '+(cur+1)+' / '+mock.questions.length;
+ document.getElementById('question').textContent=q.q;
+ document.getElementById('questionHindi').textContent=q.h||'';
+ let box=document.getElementById('options');box.innerHTML='';
+ q.options.forEach(function(op,i){
+  let b=document.createElement('button');
+  b.className='opt'+(answers[cur]===i?' sel':'');
+  b.textContent='ABCD'[i]+'. '+op;
+  b.onclick=function(){answers[cur]=i;showQ();};
+  box.appendChild(b);
+ });
+}
+function nextQ(){if(cur<mock.questions.length-1){cur++;showQ();}}
+function prevQ(){if(cur>0){cur--;showQ();}}
+
+function startTimer(){
+ clearInterval(timerId);showTime();
+ timerId=setInterval(function(){
+  timeLeft--;showTime();
+  if(timeLeft<=0){clearInterval(timerId);submitTest();}
+ },1000);
+}
+function showTime(){
+ let m=Math.floor(timeLeft/60),s=timeLeft%60;
+ document.getElementById('timer').textContent=m+':'+(s<10?'0':'')+s;
+}
+
+function submitTest(){
+ if(!mock)return;
+ clearInterval(timerId);
+ let score=0,html='';
+ mock.questions.forEach(function(q,i){
+  let ok=answers[i]===q.ans;
+  if(ok)score++;
+  html+='<p><b>Q'+(i+1)+'.</b> '+q.q+'<br>'+(q.h||'')+'<br>';
+  html+='तुम्हारा उत्तर: '+(answers[i]>=0?q.options[answers[i]]:'नहीं दिया')+'<br>';
+  html+='<span class="'+(ok?'good':'bad')+'">सही उत्तर: '+q.options[q.ans]+'</span><br>';
+  html+='<span class="small">'+(q.source||'')+'</span></p><hr>';
+ });
+ let box=document.getElementById('resultBox');
+ box.innerHTML='<h2>Result</h2><h3>Score: '+score+' / '+mock.questions.length+'</h3>'+html;
+ box.style.display='block';
+ document.getElementById('testBox').style.display='none';
+ box.scrollIntoView();
+}
+</script>
+</body>
+</html>
