@@ -3,97 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bramastra Mock</title>
+<title>Bramastra Mock - CBT</title>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#111;color:#fff}
-.wrap{max-width:700px;margin:auto;padding:15px}
-.card{background:#222;border-radius:15px;padding:20px;margin:15px 0}
-input{width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #555;background:#111;color:#fff;font-size:16px}
-button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#d40000;color:#fff;font-size:17px;font-weight:bold}
-button.blue{background:#1455d9}button.grey{background:#444}button.opt{background:#333;text-align:left;font-weight:normal}
-button.opt.sel{background:#1455d9}
-.row{display:flex;gap:10px}.row button{flex:1}
-.small{color:#bbb}.good{color:#4caf50}.bad{color:#ff5252}
-#palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:15px 0}
-#palette button{padding:12px 0;margin:0;background:#444;font-size:16px}
-#palette button.done{background:#2e7d32}
-#palette button.now{outline:3px solid #fff;background:#d40000}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#e8eef7;color:#111}
+.top{background:#0b3d91;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.top b{font-size:18px}.timer{background:#fff;color:#d40000;padding:6px 12px;border-radius:6px;font-weight:bold}
+.wrap{max-width:1100px;margin:auto;padding:15px}
+.card{background:#fff;border-radius:10px;padding:20px;margin:15px 0;box-shadow:0 2px 8px #0002}
+input{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:1px solid #999;font-size:16px}
+button{padding:13px 18px;margin:6px 4px;border:0;border-radius:8px;background:#d40000;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+button.blue{background:#1455d9}button.green{background:#2e7d32}button.purple{background:#7b1fa2}button.grey{background:#666}button.light{background:#eef2ff;color:#111;border:1px solid #99a}
+button.opt{display:block;width:100%;text-align:left;background:#fff;color:#111;border:1px solid #bbb;font-weight:normal;margin:8px 0}
+button.opt.sel{background:#cfe3ff;border-color:#1455d9}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:15px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+#palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#palette button{padding:11px 0;margin:0;background:#ddd;color:#111;border-radius:6px}
+#palette button.seen{background:#e53935;color:#fff}
+#palette button.done{background:#2e7d32;color:#fff}
+#palette button.mark{background:#7b1fa2;color:#fff}
+#palette button.doneMark{background:#7b1fa2;color:#fff;outline:3px solid #2e7d32}
+#palette button.now{outline:3px solid #0b3d91}
+.legend{font-size:14px;line-height:2}
+.dot{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.small{color:#555}.good{color:#2e7d32}.bad{color:#d40000}
+.qhead{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:10px}
 </style>
 </head>
 <body>
+<div class="top"><b>🔥 Bramastra Mock</b><span class="timer" id="timer">--:--</span></div>
 <div class="wrap">
-<h1>🔥 Bramastra Mock</h1>
 
-<div class="card">
+<div class="card" id="loginBox">
 <h2>👤 Login</h2>
-<p>Login करने के लिए नाम और मोबाइल नंबर डालो।</p>
 <input id="name" placeholder="नाम">
 <input id="mobile" placeholder="मोबाइल नंबर" inputmode="numeric">
-<button onclick="login()">Login करो</button>
+<button class="blue" onclick="login()">Login करो</button>
 <p class="small" id="loginMsg"></p>
 </div>
 
-<div class="card">
-<h2>📚 Subject Wise Chapter Mock</h2>
-<h3>Maths</h3>
-<p><b>Chapter: Percentage</b></p>
-<button class="blue" onclick="startMock('maths-percentage-mock1.js')">Percentage Mock 1 (50 Question)</button>
-<h3>Reasoning</h3><p class="small">Chapter जल्द आएंगे</p>
-<h3>English</h3><p class="small">Chapter जल्द आएंगे</p>
-<h3>GK / GS</h3><p class="small">Chapter जल्द आएंगे</p>
+<div class="card" id="homeBox" style="display:none">
+<h2 id="welcomeText"></h2>
+<h3>📚 Maths - Percentage</h3>
+<button class="blue" onclick="loadMock('maths-percentage-mock1.js')">Percentage Mock 1 (50 Question)</button>
+<h3>Reasoning / English / GK</h3>
+<p class="small">Chapter जल्द आएंगे</p>
+<button class="grey" onclick="logout()">Logout</button>
 </div>
 
-<div class="card" id="testBox" style="display:none">
-<h2 id="testTitle"></h2>
-<p><span id="qNo"></span> &nbsp; ⏰ <span id="timer"></span></p>
+<div class="card" id="instructionBox" style="display:none">
+<h2>📋 Instructions / निर्देश</h2>
+<p><b id="insTitle"></b></p>
+<p>1. कुल question और समय नीचे दिया है।</p>
+<p>2. Option चुनकर <b>Save & Next</b> दबाओ।</p>
+<p>3. शक हो तो <b>Mark for Review</b> दबाओ, बाद में palette से वापस आ सकते हो।</p>
+<p>4. उत्तर हटाना हो तो <b>Clear Response</b> दबाओ।</p>
+<p>5. Palette में हरा = किया हुआ, लाल = देखा पर छोड़ा, बैंगनी = review, ग्रे = नहीं देखा।</p>
+<p id="insInfo"></p>
+<button class="green" onclick="beginTest()">मैं तैयार हूँ, Exam शुरू करो</button>
+<button class="grey" onclick="location.reload()">वापस जाओ</button>
+</div>
+
+<div id="testBox" style="display:none">
+<div class="layout">
+<div class="card">
+<div class="qhead"><b id="qNo"></b><span id="studentInfo"></span></div>
 <h3 id="question"></h3>
 <p id="questionHindi"></p>
 <div id="options"></div>
-<div class="row">
-<button class="grey" onclick="prevQ()">⬅ पिछला</button>
-<button class="blue" onclick="nextQ()">अगला ➡</button>
+<div>
+<button class="light" onclick="prevQ()">⬅ Previous</button>
+<button class="light" onclick="clearAns()">Clear Response</button>
+<button class="purple" onclick="markReview()">Mark for Review & Next</button>
+<button class="green" onclick="saveNext()">Save & Next ➡</button>
 </div>
-<h3>Question Number 1 - 50</h3>
+</div>
+<div class="card">
+<h3>Question Palette</h3>
+<div class="legend">
+<span class="dot" style="background:#2e7d32"></span>Answered<br>
+<span class="dot" style="background:#e53935"></span>Not Answered<br>
+<span class="dot" style="background:#7b1fa2"></span>Marked for Review<br>
+<span class="dot" style="background:#ddd"></span>Not Visited
+</div>
 <div id="palette"></div>
-<button onclick="submitTest()">Submit करो</button>
+<button style="width:100%" onclick="confirmSubmit()">Submit Exam</button>
+</div>
+</div>
 </div>
 
 <div class="card" id="resultBox" style="display:none"></div>
 </div>
 
 <script>
-let mock=null,cur=0,answers=[],timeLeft=0,timerId=null;
+let mock=null,cur=0,answers=[],visited=[],marked=[],timeLeft=0,timerId=null;
+
+function showHome(){
+ let n=localStorage.getItem('studentName');
+ document.getElementById('loginBox').style.display=n?'none':'block';
+ document.getElementById('homeBox').style.display=n?'block':'none';
+ if(n)document.getElementById('welcomeText').textContent='नमस्ते, '+n;
+}
 function login(){
  let n=document.getElementById('name').value.trim();
  let m=document.getElementById('mobile').value.trim();
  if(!n||m.length<10){document.getElementById('loginMsg').textContent='सही नाम और 10 अंक का मोबाइल नंबर डालो।';return;}
- localStorage.setItem('studentName',n);localStorage.setItem('studentMobile',m);
- document.getElementById('loginMsg').textContent='Login हो गया: '+n;
+ localStorage.setItem('studentName',n);localStorage.setItem('studentMobile',m);showHome();
 }
-document.getElementById('name').value=localStorage.getItem('studentName')||'';
-document.getElementById('mobile').value=localStorage.getItem('studentMobile')||'';
+function logout(){localStorage.removeItem('studentName');localStorage.removeItem('studentMobile');showHome();}
+showHome();
 
-function startMock(file){
+function loadMock(file){
  window.MOCK_DATA=null;
  let old=document.getElementById('mockScript');if(old)old.remove();
- let s=document.createElement('script');s.id='mockScript';
- s.src=file+'?v='+Date.now();
+ let s=document.createElement('script');s.id='mockScript';s.src=file+'?v='+Date.now();
  s.onload=function(){
-  if(!window.MOCK_DATA||!window.MOCK_DATA.questions){alert('Mock file में question नहीं मिले।');return;}
-  mock=window.MOCK_DATA;cur=0;
-  answers=new Array(mock.questions.length).fill(-1);
-  timeLeft=mock.questions.length*(mock.secondsPerQuestion||36);
-  document.getElementById('resultBox').style.display='none';
-  document.getElementById('testBox').style.display='block';
-  document.getElementById('testTitle').textContent=mock.subject+' - '+mock.chapter+' - '+mock.title;
-  showQ();startTimer();
-  document.getElementById('testBox').scrollIntoView();
+  if(!window.MOCK_DATA){alert('Mock file में question नहीं मिले।');return;}
+  mock=window.MOCK_DATA;
+  document.getElementById('homeBox').style.display='none';
+  document.getElementById('instructionBox').style.display='block';
+  document.getElementById('insTitle').textContent=mock.subject+' - '+mock.chapter+' - '+mock.title;
+  let mins=Math.round(mock.questions.length*(mock.secondsPerQuestion||36)/60);
+  document.getElementById('insInfo').textContent='कुल Question: '+mock.questions.length+' | कुल समय: '+mins+' मिनट';
+  window.scrollTo(0,0);
  };
  s.onerror=function(){alert('Mock file नहीं मिली: '+file);};
  document.body.appendChild(s);
 }
 
+function beginTest(){
+ cur=0;
+ answers=new Array(mock.questions.length).fill(-1);
+ visited=new Array(mock.questions.length).fill(false);
+ marked=new Array(mock.questions.length).fill(false);
+ timeLeft=mock.questions.length*(mock.secondsPerQuestion||36);
+ document.getElementById('instructionBox').style.display='none';
+ document.getElementById('testBox').style.display='block';
+ document.getElementById('studentInfo').textContent=localStorage.getItem('studentName')||'';
+ if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+ showQ();startTimer();window.scrollTo(0,0);
+}
+
 function showQ(){
+ visited[cur]=true;
  let q=mock.questions[cur];
  document.getElementById('qNo').textContent='Question '+(cur+1)+' / '+mock.questions.length;
  document.getElementById('question').textContent=q.q;
@@ -108,26 +160,37 @@ function showQ(){
  });
  let pal=document.getElementById('palette');pal.innerHTML='';
  mock.questions.forEach(function(_,i){
-  let b=document.createElement('button');
-  b.textContent=i+1;
-  if(answers[i]>=0)b.className='done';
-  if(i===cur)b.className='now';
-  b.onclick=function(){cur=i;showQ();window.scrollTo(0,document.getElementById('testBox').offsetTop);};
+  let b=document.createElement('button');b.textContent=i+1;
+  if(marked[i]&&answers[i]>=0)b.className='doneMark';
+  else if(marked[i])b.className='mark';
+  else if(answers[i]>=0)b.className='done';
+  else if(visited[i])b.className='seen';
+  if(i===cur)b.classList.add('now');
+  b.onclick=function(){cur=i;showQ();window.scrollTo(0,0);};
   pal.appendChild(b);
  });
 }
-function nextQ(){if(cur<mock.questions.length-1){cur++;showQ();}}
-function prevQ(){if(cur>0){cur--;showQ();}}
+function saveNext(){marked[cur]=false;if(cur<mock.questions.length-1)cur++;showQ();window.scrollTo(0,0);}
+function markReview(){marked[cur]=true;if(cur<mock.questions.length-1)cur++;showQ();window.scrollTo(0,0);}
+function clearAns(){answers[cur]=-1;showQ();}
+function prevQ(){if(cur>0)cur--;showQ();window.scrollTo(0,0);}
+
 function startTimer(){
  clearInterval(timerId);showTime();
  timerId=setInterval(function(){timeLeft--;showTime();if(timeLeft<=0){clearInterval(timerId);submitTest();}},1000);
 }
 function showTime(){
  let m=Math.floor(timeLeft/60),s=timeLeft%60;
- document.getElementById('timer').textContent=m+':'+(s<10?'0':'')+s;
+ document.getElementById('timer').textContent='⏰ '+m+':'+(s<10?'0':'')+s;
+}
+function confirmSubmit(){
+ let done=answers.filter(function(a){return a>=0;}).length;
+ let mark=marked.filter(Boolean).length;
+ if(confirm('किए हुए: '+done+'\nछोड़े हुए: '+(mock.questions.length-done)+'\nReview में: '+mark+'\n\nSubmit कर दूँ?'))submitTest();
 }
 function submitTest(){
- if(!mock)return;clearInterval(timerId);
+ clearInterval(timerId);
+ if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
  let score=0,html='';
  mock.questions.forEach(function(q,i){
   let ok=answers[i]===q.ans;if(ok)score++;
@@ -136,11 +199,12 @@ function submitTest(){
   html+='<span class="'+(ok?'good':'bad')+'">सही उत्तर: '+q.options[q.ans]+'</span><br>';
   html+='<span class="small">'+(q.source||'')+'</span></p><hr>';
  });
+ html+='<button class="blue" onclick="location.reload()">Home पर जाओ</button>';
  let box=document.getElementById('resultBox');
  box.innerHTML='<h2>Result</h2><h3>Score: '+score+' / '+mock.questions.length+'</h3>'+html;
  box.style.display='block';
  document.getElementById('testBox').style.display='none';
- box.scrollIntoView();
+ window.scrollTo(0,0);
 }
 </script>
 </body>
