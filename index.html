@@ -54,4 +54,36 @@ input{width:100%;padding:13px;border:2px solid #cdd8ff;border-radius:10px;margin
 <button class="btn" onclick="nextQ()">Next ➜</button></div>
 <button class="btn green full" onclick="finish()">✅ Submit करो</button></div>
 <div id="result" class="card hide"></div></div>
-<script src="percentage.js"></script>
+<script src="percentage.js"></script><script>
+let $=function(id){return document.getElementById(id)};
+function login(){let n=$("userName").value.trim(),m=$("userMobile").value.trim();
+if(n.length<2||m.length!=10){alert("सही नाम और 10 अंकों का मोबाइल नंबर डालो");return}
+localStorage.setItem("bm_user",n+"|"+m);showUser()}
+function logout(){localStorage.removeItem("bm_user");localStorage.removeItem("bm_paid");location.reload()}
+function showUser(){let u=localStorage.getItem("bm_user");
+if(u){$("userText").innerText="नमस्ते, "+u.split("|")[0]+" 👋";$("loginBox").className="hide";$("logoutBtn").className="btn grey full"}
+if(localStorage.getItem("bm_paid")=="yes"){$("paidBox").className="";$("unlockText").innerText="✅ Unlock हो चुका है"}}
+function unlock(){let u=localStorage.getItem("bm_user");if(!u){alert("पहले Login करो");return}
+let m=Number(u.split("|")[1]),c="BM"+((m*7+12345)%90000+10000);
+if($("codeInput").value.trim().toUpperCase()==c){localStorage.setItem("bm_paid","yes");showUser();alert("🎉 Unlock हो गया")}
+else alert("गलत code है")}
+showUser();
+let demo=[
+{q:"भारत की राजधानी क्या है?",h:"",options:["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],ans:1,source:"SSC GD Pattern"},
+{q:"15 + 27 = ?",h:"",options:["32","42","52","40"],ans:1,source:"SSC GD Pattern"},
+{q:"पानी का रासायनिक सूत्र क्या है?",h:"",options:["CO2","O2","H2O","NaCl"],ans:2,source:"SSC GD Pattern"},
+{q:"2, 4, 8, 16, ? अगला नंबर",h:"",options:["20","24","32","18"],ans:2,source:"SSC GD Pattern"},
+{q:"भारत के पहले प्रधानमंत्री कौन थे?",h:"",options:["गांधी जी","नेहरू जी","पटेल जी","शास्त्री जी"],ans:1,source:"SSC GD Pattern"},
+{q:"100 का 20% कितना होता है?",h:"",options:["10","20","25","40"],ans:1,source:"SSC GD Pattern"},
+{q:"Choose correct spelling",h:"",options:["Recieve","Receive","Receve","Reseive"],ans:1,source:"SSC GD Pattern"},
+{q:"ताजमहल कहाँ है?",h:"",options:["दिल्ली","जयपुर","आगरा","लखनऊ"],ans:2,source:"SSC GD Pattern"},
+{q:"9 x 8 = ?",h:"",options:["64","72","81","56"],ans:1,source:"SSC GD Pattern"},
+{q:"सूरज किस दिशा से निकलता है?",h:"",options:["पश्चिम","उत्तर","दक्षिण","पूर्व"],ans:3,source:"SSC GD Pattern"}];
+if(window.PERCENTAGE_MOCKS){
+$("chapterBox").innerHTML=PERCENTAGE_MOCKS.map(function(m,i){
+let mins=m.questions.length*m.secondsPerQuestion/60;
+return '<button class="btn full" onclick="startChapter('+i+')">'+m.title+' • '+m.questions.length+' सवाल • '+mins+' मिनट</button>'}).join("");
+}else{$("chapterBox").innerText="percentage.js file नहीं मिली"}let Q=[],idx=0,ans=[],time=0,timer=null,used=[],last=0,testName="";
+function begin(list,name,secPer){Q=list;testName=name;idx=0;ans=Array(Q.length).fill(-1);
+used=Array(Q.length).fill(0);time=Q.length*secPer;last=Date.now();
+$("
