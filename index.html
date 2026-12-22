@@ -11,10 +11,11 @@ header h1{margin:0;font-size:30px}header p{margin:6px 0 0;color:#ffd166}
 .wrap{max-width:900px;margin:auto;padding:16px}
 .card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0002}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{border:0;background:#e63946;color:#fff;padding:14px;border-radius:10px;font-weight:bold;font-size:16px}
-.full{display:block;width:100%;margin:8px 0}.green{background:#2a9d8f}.grey{background:#6c757d}
+.btn{border:0;background:#e63946;color:#fff;padding:14px;border-radius:10px;font-weight:bold;font-size:16px;text-align:center;text-decoration:none}
+.full{display:block;width:100%;margin:8px 0;box-sizing:border-box}.green{background:#2a9d8f}.grey{background:#6c757d}
 .cat{background:#edf2ff;padding:16px;border-radius:12px;text-align:center;font-weight:bold}
 .price{font-size:34px;color:#e63946;font-weight:bold}
+input{width:100%;padding:13px;border:2px solid #cdd8ff;border-radius:10px;margin:8px 0;font-size:16px;box-sizing:border-box}
 .opt{display:block;width:100%;text-align:left;background:#edf2ff;border:2px solid #cdd8ff;padding:13px;border-radius:10px;margin:8px 0;font-size:16px}
 .sel{background:#ffd166}#timer{font-size:22px;font-weight:bold;color:#e63946;text-align:right}
 .hide{display:none}#palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
@@ -30,11 +31,34 @@ header h1{margin:0;font-size:30px}header p{margin:6px 0 0;color:#ffd166}
 <header><h1>🏹 Brahmastra Mock</h1><p>SSC • Railway • State Exam</p></header>
 <div class="wrap">
 <div id="home">
+<div class="card"><h2>👤 Login</h2><p id="userText">Login करने के लिए नाम और मोबाइल नंबर डालो।</p>
+<div id="loginBox">
+<input id="name" placeholder="तुम्हारा नाम">
+<input id="mobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" inputmode="numeric">
+<button class="btn full" onclick="login()">Login करो</button>
+</div>
+<button id="logoutBtn" class="btn grey full hide" onclick="logout()">Logout</button>
+</div>
 <div class="card"><h2>🎁 Free Demo Mock</h2><p>10 सवाल • 10 मिनट • SSC GD Level</p>
 <button class="btn green full" onclick="start()">▶ Demo Mock शुरू करो</button></div>
 <div class="card"><h2>100 Mock Test Bundle</h2><p>CBT जैसा माहौल, timer के साथ।</p>
-<p class="price">₹99</p><button class="btn full">Login करके Mock खरीदो</button>
-<small>Login email या मोबाइल नंबर से होगा।</small></div>
+<p class="price">₹99</p>
+<a class="btn green full" href="upi://pay?pa=9389273334@ybl&pn=Brahmastra%20Mock&am=99&cu=INR&tn=100%20Mock%20Bundle">📱 UPI से ₹99 Pay करो</a>
+<p>UPI ID: <b>9389273334@ybl</b></p>
+<button class="btn grey full" onclick="navigator.clipboard.writeText('9389273334@ybl');alert('UPI ID copy हो गई')">UPI ID Copy करो</button>
+<p><b>Payment के बाद:</b> screenshot WhatsApp पर भेजो, तुम्हें unlock code मिलेगा।</p>
+<a class="btn full" href="https://wa.me/919389273334?text=Maine%20Brahmastra%20Mock%20ke%20liye%20Rs99%20pay%20kar%20diye%20hain.%20Screenshot%20bhej%20raha%20hu.">💬 WhatsApp पर Screenshot भेजो</a>
+<input id="code" placeholder="Unlock code डालो">
+<button class="btn full" onclick="unlock()">🔓 100 Mock Unlock करो</button>
+<p id="unlockText"></p>
+<div id="paidBox" class="hide">
+<h3>🎉 तुम्हारे 100 Mock खुल गए</h3>
+<div class="grid">
+<div class="cat">Mock 1<br>SSC GD</div><div class="cat">Mock 2<br>SSC GD</div>
+<div class="cat">Mock 3<br>SSC CGL</div><div class="cat">Mock 4<br>Railway</div>
+</div><p>बाकी mock धीरे-धीरे जुड़ेंगे।</p>
+</div>
+</div>
 <div class="card"><h2>परीक्षा चुनो</h2><div class="grid">
 <div class="cat">SSC GD</div><div class="cat">SSC CGL</div><div class="cat">SSC CHSL</div><div class="cat">SSC MTS</div>
 <div class="cat">Railway NTPC</div><div class="cat">Railway Group D</div><div class="cat">State Police</div><div class="cat">Patwari / लेखपाल</div>
@@ -55,6 +79,17 @@ header h1{margin:0;font-size:30px}header p{margin:6px 0 0;color:#ffd166}
 <div id="result" class="card hide"></div>
 </div>
 <script>
+function login(){let n=name.value.trim(),m=mobile.value.trim();
+if(n.length<2||m.length!=10){alert("सही नाम और 10 अंकों का मोबाइल नंबर डालो");return}
+localStorage.setItem("bm_user",n+"|"+m);showUser()}
+function logout(){localStorage.removeItem("bm_user");location.reload()}
+function showUser(){let u=localStorage.getItem("bm_user");
+if(u){userText.innerText="नमस्ते, "+u.split("|")[0]+" 👋";loginBox.className="hide";logoutBtn.className="btn grey full"}
+if(localStorage.getItem("bm_paid")=="yes"){paidBox.className="";unlockText.innerText="✅ Unlock हो चुका है"}}
+function unlock(){if(!localStorage.getItem("bm_user")){alert("पहले Login करो");window.scrollTo(0,0);return}
+if(code.value.trim().toUpperCase()=="MOCK100"){localStorage.setItem("bm_paid","yes");paidBox.className="";unlockText.innerText="🎉 Unlock हो गया"}
+else alert("गलत code है")}
+showUser();
 let Q=[
 ["भारत की राजधानी क्या है?",["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],1,"SSC GD Pattern","GK"],
 ["15 + 27 = ?",["32","42","52","40"],1,"SSC GD Pattern","Maths"],
