@@ -14,13 +14,17 @@ button.blue{background:#1455d9}button.grey{background:#444}button.opt{background
 button.opt.sel{background:#1455d9}
 .row{display:flex;gap:10px}.row button{flex:1}
 .small{color:#bbb}.good{color:#4caf50}.bad{color:#ff5252}
+#palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:15px 0}
+#palette button{padding:12px 0;margin:0;background:#444;font-size:16px}
+#palette button.done{background:#2e7d32}
+#palette button.now{outline:3px solid #fff;background:#d40000}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>🔥 Bramastra Mock</h1>
 
-<div class="card" id="loginBox">
+<div class="card">
 <h2>👤 Login</h2>
 <p>Login करने के लिए नाम और मोबाइल नंबर डालो।</p>
 <input id="name" placeholder="नाम">
@@ -49,6 +53,8 @@ button.opt.sel{background:#1455d9}
 <button class="grey" onclick="prevQ()">⬅ पिछला</button>
 <button class="blue" onclick="nextQ()">अगला ➡</button>
 </div>
+<h3>Question Number 1 - 50</h3>
+<div id="palette"></div>
 <button onclick="submitTest()">Submit करो</button>
 </div>
 
@@ -57,13 +63,11 @@ button.opt.sel{background:#1455d9}
 
 <script>
 let mock=null,cur=0,answers=[],timeLeft=0,timerId=null;
-
 function login(){
  let n=document.getElementById('name').value.trim();
  let m=document.getElementById('mobile').value.trim();
  if(!n||m.length<10){document.getElementById('loginMsg').textContent='सही नाम और 10 अंक का मोबाइल नंबर डालो।';return;}
- localStorage.setItem('studentName',n);
- localStorage.setItem('studentMobile',m);
+ localStorage.setItem('studentName',n);localStorage.setItem('studentMobile',m);
  document.getElementById('loginMsg').textContent='Login हो गया: '+n;
 }
 document.getElementById('name').value=localStorage.getItem('studentName')||'';
@@ -71,10 +75,8 @@ document.getElementById('mobile').value=localStorage.getItem('studentMobile')||'
 
 function startMock(file){
  window.MOCK_DATA=null;
- let old=document.getElementById('mockScript');
- if(old)old.remove();
- let s=document.createElement('script');
- s.id='mockScript';
+ let old=document.getElementById('mockScript');if(old)old.remove();
+ let s=document.createElement('script');s.id='mockScript';
  s.src=file+'?v='+Date.now();
  s.onload=function(){
   if(!window.MOCK_DATA||!window.MOCK_DATA.questions){alert('Mock file में question नहीं मिले।');return;}
@@ -104,29 +106,31 @@ function showQ(){
   b.onclick=function(){answers[cur]=i;showQ();};
   box.appendChild(b);
  });
+ let pal=document.getElementById('palette');pal.innerHTML='';
+ mock.questions.forEach(function(_,i){
+  let b=document.createElement('button');
+  b.textContent=i+1;
+  if(answers[i]>=0)b.className='done';
+  if(i===cur)b.className='now';
+  b.onclick=function(){cur=i;showQ();window.scrollTo(0,document.getElementById('testBox').offsetTop);};
+  pal.appendChild(b);
+ });
 }
 function nextQ(){if(cur<mock.questions.length-1){cur++;showQ();}}
 function prevQ(){if(cur>0){cur--;showQ();}}
-
 function startTimer(){
  clearInterval(timerId);showTime();
- timerId=setInterval(function(){
-  timeLeft--;showTime();
-  if(timeLeft<=0){clearInterval(timerId);submitTest();}
- },1000);
+ timerId=setInterval(function(){timeLeft--;showTime();if(timeLeft<=0){clearInterval(timerId);submitTest();}},1000);
 }
 function showTime(){
  let m=Math.floor(timeLeft/60),s=timeLeft%60;
  document.getElementById('timer').textContent=m+':'+(s<10?'0':'')+s;
 }
-
 function submitTest(){
- if(!mock)return;
- clearInterval(timerId);
+ if(!mock)return;clearInterval(timerId);
  let score=0,html='';
  mock.questions.forEach(function(q,i){
-  let ok=answers[i]===q.ans;
-  if(ok)score++;
+  let ok=answers[i]===q.ans;if(ok)score++;
   html+='<p><b>Q'+(i+1)+'.</b> '+q.q+'<br>'+(q.h||'')+'<br>';
   html+='तुम्हारा उत्तर: '+(answers[i]>=0?q.options[answers[i]]:'नहीं दिया')+'<br>';
   html+='<span class="'+(ok?'good':'bad')+'">सही उत्तर: '+q.options[q.ans]+'</span><br>';
