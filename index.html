@@ -23,42 +23,36 @@ button{padding:12px 16px;margin:5px;border:0;border-radius:7px;background:#073b7
 .opt{display:flex;gap:14px;align-items:center;font-size:19px;padding:13px 8px;border-radius:8px}
 .opt.sel{background:#dbeaff}.radio{width:26px;height:26px;border:2px solid #777;border-radius:50%;flex:0 0 auto;position:relative}
 .opt.sel .radio{border-color:#0b78e3}.opt.sel .radio:after{content:"";position:absolute;inset:5px;background:#0b78e3;border-radius:50%}
-.palBox{background:#f4f7fc;border-left:1px solid #b9c7dd}
-.palHead{background:#073b7a;color:#fff;padding:13px;font-weight:bold;font-size:18px}
+.palBox{background:#f4f7fc}.palHead{background:#073b7a;color:#fff;padding:13px;font-weight:bold;font-size:18px}
 .legend{padding:12px;line-height:2}.dot{display:inline-block;width:17px;height:17px;border-radius:4px;margin-right:8px;border:1px solid #aaa}
 #palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px;max-height:320px;overflow:auto}
 #palette button{padding:12px 0;margin:0;background:#fff;color:#111;border:1px solid #bbb}
 #palette button.seen{background:#e53935;color:#fff}#palette button.done{background:#2e9e3f;color:#fff}
 #palette button.mark{background:#8e44ad;color:#fff}#palette button.now{background:#0b78e3;color:#fff}
-.bottom{background:#eef3fb;padding:10px;display:flex;flex-wrap:wrap;gap:6px}
-.right{margin-left:auto}.small{color:#555}.good{color:green}.bad{color:red}
+.bottom{background:#eef3fb;padding:10px;display:flex;flex-wrap:wrap}.right{margin-left:auto}
+.good{color:green}.bad{color:red}
 </style></head><body>
 <div class="top"><div><b>Bramastra Mock</b><br><span id="topSub">Dashboard</span></div>
-<div class="time">🕐 <span id="timer">00:00:00</span></div></div>
+<div class="time">Time: <span id="timer">00:00:00</span></div></div>
 <div class="bar">Section: <b>Mathematics</b> | Questions: <b>1-50</b> | Marks: <b>1.0</b> | Negative: <b>0.33</b></div>
 <div class="wrap">
-<div class="card" id="loginBox"><h2>👤 Login</h2>
-<input id="name" placeholder="नाम"><input id="mobile" placeholder="मोबाइल नंबर" inputmode="numeric">
-<button class="blue" onclick="login()">Login करो</button><p id="loginMsg"></p></div>
-
-<div class="card" id="dashBox" style="display:none"><h2 id="welcome"></h2><p>पहले Section चुनो</p>
+<div class="card" id="loginBox"><h2>Login</h2>
+<input id="name" placeholder="Naam"><input id="mobile" placeholder="Mobile Number" inputmode="numeric">
+<button class="blue" onclick="login()">Login Karo</button><p id="loginMsg"></p></div>
+<div class="card" id="dashBox" style="display:none"><h2 id="welcome"></h2><p>Section chuno</p>
 <div class="sections">
-<div class="sec" onclick="openSec('maths')">🔢<h3>Maths</h3></div>
-<div class="sec" onclick="openSec('reasoning')">🧠<h3>Reasoning</h3></div>
-<div class="sec" onclick="openSec('english')">🔤<h3>English</h3></div>
-<div class="sec" onclick="openSec('gk')">🌍<h3>GK / GS</h3></div>
-</div><button class="grey" onclick="logout()">Logout</button></div>
-
+<div class="sec" onclick="openSec('maths')">Maths</div>
+<div class="sec" onclick="openSec('reasoning')">Reasoning</div>
+<div class="sec" onclick="openSec('english')">English</div>
+<div class="sec" onclick="openSec('gk')">GK / GS</div></div>
+<button class="grey" onclick="logout()">Logout</button></div>
 <div class="card" id="chapterBox" style="display:none">
-<button class="light" onclick="backDash()">⬅ सारे Section</button>
+<button class="light" onclick="backDash()">All Section</button>
 <h2 id="chapterTitle"></h2><div id="chapterList"></div></div>
-
-<div class="card" id="insBox" style="display:none"><h2>📋 Instructions</h2>
+<div class="card" id="insBox" style="display:none"><h2>Instructions</h2>
 <p><b id="insTitle"></b></p><p id="insInfo"></p>
-<p>Option चुनकर Save & Next दबाओ। शक हो तो Mark for Review दबाओ। गलत उत्तर पर 0.33 कटेगा।</p>
-<button class="blue" onclick="beginTest()">Exam शुरू करो</button>
-<button class="grey" onclick="location.reload()">वापस</button></div>
-
+<p>Option chun kar Save and Next dabao. Galat par 0.33 katega.</p>
+<button class="blue" onclick="beginTest()">Exam Shuru Karo</button></div>
 <div id="testBox" style="display:none"><div class="tabs" id="tabs"></div>
 <div class="layout"><div class="qarea"><h2 id="qNo"></h2>
 <div class="qtext" id="question"></div><p class="qtext" id="qhindi"></p><div id="options"></div></div>
@@ -70,30 +64,10 @@ button{padding:12px 16px;margin:5px;border:0;border-radius:7px;background:#073b7
 <div id="palette"></div>
 <button style="width:calc(100% - 24px);margin:12px;background:#d40000" onclick="confirmSubmit()">Submit Exam</button>
 </div></div>
-<div class="bottom"><button onclick="markNext()">🔖 Mark & Next</button>
+<div class="bottom"><button onclick="markNext()">Mark and Next</button>
 <button class="light" onclick="clearAns()">Clear Response</button>
 <span class="right"><button onclick="prevQ()">Previous</button>
-<button class="blue" onclick="saveNext()">Save & Next &gt;</button></span></div></div>
-
+<button class="blue" onclick="saveNext()">Save and Next</button></span></div></div>
 <div class="card" id="resultBox" style="display:none"></div></div>
-<script>
-let mock,cur=0,ans=[],vis=[],mark=[],timeLeft=0,tid;
-const SEC={maths:{t:'🔢 Maths',ch:[{n:'Percentage',m:[['Percentage Mock 1 (50 Question)','maths-percentage-mock1.js']]}]},
-reasoning:{t:'🧠 Reasoning',ch:[]},english:{t:'🔤 English',ch:[]},gk:{t:'🌍 GK / GS',ch:[]}};
-function el(id){return document.getElementById(id)}
-function showHome(){let n=localStorage.getItem('studentName');
-el('loginBox').style.display=n?'none':'block';el('dashBox').style.display=n?'block':'none';
-el('chapterBox').style.display='none';if(n)el('welcome').textContent='नमस्ते, '+n}
-function login(){let n=el('name').value.trim(),m=el('mobile').value.trim();
-if(!n||m.length<10){el('loginMsg').textContent='सही नाम और 10 अंक का नंबर डालो';return}
-localStorage.setItem('studentName',n);localStorage.setItem('studentMobile',m);showHome()}
-function logout(){localStorage.removeItem('studentName');localStorage.removeItem('studentMobile');showHome()}
-showHome();
-function openSec(k){let s=SEC[k];el('dashBox').style.display='none';el('chapterBox').style.display='block';
-el('chapterTitle').textContent=s.t;el('topSub').textContent=s.t;
-if(!s.ch.length){el('chapterList').innerHTML='<p class="small">Chapter जल्द आएंगे</p>';return}
-el('chapterList').innerHTML='';
-s.ch.forEach(c=>{let d=document.createElement('div');d.className='chapter';
-d.innerHTML='<h3>Chapter: '+c.n+'</h3>';
-c.m.forEach(m=>{let b=document.createElement('button');b.className='blue';b.textContent=m[0];
-b
+<script src="App.js?v=2"></script>
+</body></html>
