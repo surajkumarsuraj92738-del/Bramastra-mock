@@ -1,1 +1,26 @@
-https://chatgpt.com/library/share/libfile_fde3_f-f9d7541fab008191b40998f6efab85ff_d9088428f65c8191b4e9c333043c3ca3?account_id=personal
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bramastra Premium Payment</title>
+</head>
+<body>
+<h2>Bramastra Mock Premium</h2>
+<h3>सभी Premium Mock – ₹99</h3>
+
+<p>UPI से भुगतान करें और Transaction ID भेजें।</p>
+
+<a href="upi://pay?pa=9389273334@ybl&pn=Bramastra%20Mock&am=99&cu=INR">
+<button>Pay ₹99 with UPI</button>
+</a>
+
+<p>भुगतान के बाद WhatsApp पर Transaction ID और Screenshot भेजें।</p>
+
+<a href="https://wa.me/919389273334?text=Namaste%2C%20maine%20Bramastra%20Premium%20ke%20liye%2099%20rupaye%20pay%20kiye%20hain.">
+<button>Send Payment Details on WhatsApp</button>
+</a>
+
+</body>
+</html>
